@@ -757,6 +757,46 @@ await db.collection("users")
   }
 }
 function chargerProduits() {
+  async function chargerCoursesDepuisFirebase() {
+  try {
+    const user = await window.authReady;
+    if (!user) return;
+
+    const documentCourses = await db.collection("users")
+      .doc(user.uid)
+      .collection("data")
+      .doc("courses")
+      .get();
+
+    if (documentCourses.exists) {
+      const donnees = documentCourses.data();
+
+      if (Array.isArray(donnees.listes)) {
+        listesCourses = donnees.listes;
+        listeActiveId = donnees.listeActiveId || "";
+
+        localStorage.setItem(
+          LISTS_STORAGE_KEY,
+          JSON.stringify(listesCourses)
+        );
+
+        localStorage.setItem(
+          ACTIVE_LIST_STORAGE_KEY,
+          listeActiveId
+        );
+
+        const active = listeActive();
+        produits = active ? active.produits : [];
+
+        afficherProduits();
+
+        console.log("Courses récupérées depuis Firebase !");
+      }
+    }
+  } catch (error) {
+    console.error("Erreur chargement courses Firebase :", error);
+  }
+}
   try {
     const donneesListes = localStorage.getItem(LISTS_STORAGE_KEY);
     const listesEnregistrees = donneesListes ? JSON.parse(donneesListes) : null;
