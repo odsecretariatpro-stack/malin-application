@@ -1512,12 +1512,17 @@ async function chargerBudget() {
 }
 
 
+
 async function demarrerMalin() {
   await window.authReady;
 
   chargerProduits();
 
   await chargerCoursesDepuisFirebase();
+
+  actualiserSelecteurListes();
+  afficherProduits();
+
   await chargerProfilDepuisFirebase();
   await chargerBudget();
   await chargerEntretiensDepuisFirebase();
@@ -1526,6 +1531,7 @@ async function demarrerMalin() {
 }
 
 demarrerMalin();
+
   
 async function sauvegarderProfil() {
   const nom = document.getElementById("profilNom").value.trim();
