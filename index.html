@@ -1512,11 +1512,20 @@ async function chargerBudget() {
 }
 
 
-chargerBudget();
-chargerProduits();
-chargerCoursesDepuisFirebase();
-chargerProfilDepuisFirebase();
-chargerEntretiensDepuisFirebase();
+async function demarrerMalin() {
+  await window.authReady;
+
+  chargerProduits();
+
+  await chargerCoursesDepuisFirebase();
+  await chargerProfilDepuisFirebase();
+  await chargerBudget();
+  await chargerEntretiensDepuisFirebase();
+
+  console.log("MALIN : toutes les données ont été chargées !");
+}
+
+demarrerMalin();
   
 async function sauvegarderProfil() {
   const nom = document.getElementById("profilNom").value.trim();
