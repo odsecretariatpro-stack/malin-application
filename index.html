@@ -1283,19 +1283,7 @@ function moisActuel() {
     String(maintenant.getMonth() + 1).padStart(2, "0");
 }
 
-function chargerBudget() {
-  try {
-    operationsBudget = JSON.parse(
-      localStorage.getItem(BUDGET_KEY) || "[]"
-    );
-    if (!Array.isArray(operationsBudget)) operationsBudget = [];
-  } catch (e) {
-    operationsBudget = [];
-  }
 
-  document.getElementById("budgetMonth").value = moisActuel();
-  afficherBudget();
-}
 
 async function sauvegarderBudget() {
   // Sauvegarde sur l'appareil
