@@ -1601,7 +1601,36 @@ if (accueilFoyer) {
 }
 }
 chargerProfil();
+async function chargerProfilDepuisFirebase() {
+  try {
+    const user = await window.authReady;
+    if (!user) return;
 
+    const documentProfil = await db.collection("users")
+      .doc(user.uid)
+      .collection("data")
+      .doc("profil")
+      .get();
+
+    if (documentProfil.exists) {
+      const donnees = documentProfil.data();
+
+      if (typeof donnees.nom === "string") {
+        localStorage.setItem("malinProfilNom", donnees.nom);
+      }
+
+      if (typeof donnees.foyer === "string") {
+        localStorage.setItem("malinProfilFoyer", donnees.foyer);
+      }
+
+      chargerProfil();
+
+      console.log("Profil récupéré depuis Firebase !");
+    }
+  } catch (error) {
+    console.error("Erreur chargement profil Firebase :", error);
+  }
+}
 
 let entretiens = JSON.parse(localStorage.getItem("malinEntretiens") || "[]");
 
