@@ -2338,7 +2338,99 @@ window.deconnecterCompte = async function() {
     alert("La déconnexion a échoué.");
   }
 };
+async function supprimerCompte() {
+  const confirmation = confirm(
+    "ATTENTION : voulez-vous vraiment supprimer définitivement votre compte MALIN et toutes vos données ? Cette action est irréversible."
+  );
 
+  if (!confirmation) return;
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Vous devez être connecté pour supprimer votre compte.");
+    return;
+  }
+
+  // Vérification du mot de passe pour les comptes avec e-mail
+  if (!user.isAnonymous) {
+    const motDePasse = prompt(
+      "Pour confirmer la suppression, saisissez votre mot de passe MALIN :"
+    );
+
+    if (motDePasse === null) return;
+
+    try {
+      const credential = firebase.auth.EmailAuthProvider.credential(
+        user.email,
+        motDePasse
+      );
+
+      await user.reauthenticateWithCredential(credential);
+    } catch (error) {
+      console.error("Erreur de vérification :", error);
+      alert("Mot de passe incorrect. Votre compte n'a pas été supprimé.");
+      return;
+    }
+  }
+
+  let donneesSupprimees = false;
+
+  try {
+    const uid = user.uid;
+
+    const collectionData = db
+      .collection("users")
+      .doc(uid)
+      .collection("data");
+
+    // Supprimer les documents enregistrés dans le cloud
+    const snapshot = await collectionData.get();
+    const batch = db.batch();
+
+    snapshot.forEach(document => {
+      batch.delete(document.ref);
+    });
+
+    if (!snapshot.empty) {
+      await batch.commit();
+    }
+
+    // Supprimer également le document principal du compte
+    await db.collection("users").doc(uid).delete();
+
+    donneesSupprimees = true;
+
+    // Empêcher la création automatique d'un nouveau compte
+    localStorage.setItem("malinDeconnecte", "oui");
+
+    // Supprimer les données enregistrées sur cet appareil
+    [
+      "malinProfilNom",
+      "malinProfilFoyer",
+      "malin_budget_v1",
+      "malinEntretiens",
+      "malin_courses_v1",
+      "malin_courses_lists_v1",
+      "malin_courses_active_list_v1"
+    ].forEach(cle => localStorage.removeItem(cle));
+
+    // Supprimer le compte Firebase
+    await user.delete();
+
+    alert("Votre compte MALIN et vos données cloud ont été supprimés.");
+    location.reload();
+
+  } catch (error) {
+    console.error("Erreur suppression du compte :", error);
+
+    if (donneesSupprimees) {
+      alert("Les données cloud ont été supprimées, mais la suppression du compte a échoué. Contactez-nous pour terminer la procédure.");
+    } else {
+      alert("La suppression a échoué. Vos données n'ont pas été supprimées.");
+    }
+  }
+}
 async function activerNotifications() {
   try {
     const permission = await Notification.requestPermission();
