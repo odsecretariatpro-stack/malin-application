@@ -756,8 +756,62 @@ await db.collection("users")
     console.error("Erreur sauvegarde des courses :", error);
   }
 }
+
 function chargerProduits() {
-  async function chargerCoursesDepuisFirebase() {
+  try {
+    const donneesListes = localStorage.getItem(LISTS_STORAGE_KEY);
+    const listesEnregistrees = donneesListes ? JSON.parse(donneesListes) : null;
+
+    if (Array.isArray(listesEnregistrees) && listesEnregistrees.length > 0) {
+      listesCourses = listesEnregistrees
+        .filter(liste => liste && typeof liste.id === "string" && typeof liste.nom === "string")
+        .map(liste => ({
+          id: liste.id,
+          nom: liste.nom,
+          produits: Array.isArray(liste.produits) ? liste.produits : []
+        }));
+    }
+  } catch (e) {
+    listesCourses = [];
+  }
+
+  if (listesCourses.length === 0) {
+    let anciensProduits = [];
+
+    try {
+      const anciennesDonnees = localStorage.getItem(STORAGE_KEY);
+      anciensProduits = anciennesDonnees ? JSON.parse(anciennesDonnees) : [];
+      if (!Array.isArray(anciensProduits)) anciensProduits = [];
+    } catch (e) {
+      anciensProduits = [];
+    }
+
+    listesCourses = [{
+      id: creerIdListe(),
+      nom: "Courses alimentaires",
+      produits: anciensProduits
+    }];
+  }
+
+  let ancienneListeActive = null;
+
+  try {
+    ancienneListeActive = localStorage.getItem(ACTIVE_LIST_STORAGE_KEY);
+  } catch (e) {
+    ancienneListeActive = null;
+  }
+
+  listeActiveId = listesCourses.some(liste => liste.id === ancienneListeActive)
+    ? ancienneListeActive
+    : listesCourses[0].id;
+
+  const active = listeActive();
+  produits = active ? active.produits : [];
+
+  afficherProduits();
+}
+
+async function chargerCoursesDepuisFirebase() {
   try {
     const user = await window.authReady;
     if (!user) return;
@@ -796,58 +850,6 @@ function chargerProduits() {
   } catch (error) {
     console.error("Erreur chargement courses Firebase :", error);
   }
-}
-  try {
-    const donneesListes = localStorage.getItem(LISTS_STORAGE_KEY);
-    const listesEnregistrees = donneesListes ? JSON.parse(donneesListes) : null;
-
-    if (Array.isArray(listesEnregistrees) && listesEnregistrees.length > 0) {
-      listesCourses = listesEnregistrees
-        .filter(liste => liste && typeof liste.id === "string" && typeof liste.nom === "string")
-        .map(liste => ({
-          id: liste.id,
-          nom: liste.nom,
-          produits: Array.isArray(liste.produits) ? liste.produits : []
-        }));
-    }
-  } catch (e) {
-    listesCourses = [];
-  }
-
-  // Première ouverture de la nouvelle version : récupération de l'ancienne liste.
-  if (listesCourses.length === 0) {
-    let anciensProduits = [];
-    try {
-      const anciennesDonnees = localStorage.getItem(STORAGE_KEY);
-      anciensProduits = anciennesDonnees ? JSON.parse(anciennesDonnees) : [];
-      if (!Array.isArray(anciensProduits)) anciensProduits = [];
-    } catch (e) {
-      anciensProduits = [];
-    }
-
-    listesCourses = [{
-      id: creerIdListe(),
-      nom: "Courses alimentaires",
-      produits: anciensProduits
-    }];
-  }
-
-  let ancienneListeActive = null;
-  try {
-    ancienneListeActive = localStorage.getItem(ACTIVE_LIST_STORAGE_KEY);
-  } catch (e) {
-    ancienneListeActive = null;
-  }
-
-  listeActiveId = listesCourses.some(liste => liste.id === ancienneListeActive)
-    ? ancienneListeActive
-    : listesCourses[0].id;
-
-  const active = listeActive();
-  produits = active ? active.produits : [];
-
- 
-  afficherProduits();
 }
 
 function sauvegarderProduits() {
