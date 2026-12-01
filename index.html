@@ -1633,7 +1633,37 @@ async function chargerProfilDepuisFirebase() {
 }
 
 let entretiens = JSON.parse(localStorage.getItem("malinEntretiens") || "[]");
+async function chargerEntretiensDepuisFirebase() {
+  try {
+    const user = await window.authReady;
+    if (!user) return;
 
+    const documentEntretiens = await db.collection("users")
+      .doc(user.uid)
+      .collection("data")
+      .doc("entretiens")
+      .get();
+
+    if (documentEntretiens.exists) {
+      const donnees = documentEntretiens.data();
+
+      if (Array.isArray(donnees.entretiens)) {
+        entretiens = donnees.entretiens;
+
+        localStorage.setItem(
+          "malinEntretiens",
+          JSON.stringify(entretiens)
+        );
+
+        afficherEntretiens();
+
+        console.log("Carnet d'entretien récupéré depuis Firebase !");
+      }
+    }
+  } catch (error) {
+    console.error("Erreur chargement entretiens Firebase :", error);
+  }
+}
  
 function convertirDate(dateTexte) {
   const resultat = dateTexte.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
