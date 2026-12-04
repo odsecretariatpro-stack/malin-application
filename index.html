@@ -2401,22 +2401,25 @@ async function supprimerCompte() {
 
     donneesSupprimees = true;
 
-    // Empêcher la création automatique d'un nouveau compte
-    localStorage.setItem("malinDeconnecte", "oui");
+   // Empêcher la création automatique d'un nouveau compte
+localStorage.setItem("malinDeconnecte", "oui");
 
-    // Supprimer les données enregistrées sur cet appareil
-    [
-      "malinProfilNom",
-      "malinProfilFoyer",
-      "malin_budget_v1",
-      "malinEntretiens",
-      "malin_courses_v1",
-      "malin_courses_lists_v1",
-      "malin_courses_active_list_v1"
-    ].forEach(cle => localStorage.removeItem(cle));
+// Supprimer le compte Firebase
+await user.delete();
 
-    // Supprimer le compte Firebase
-    await user.delete();
+// Empêcher la création automatique d'un nouveau compte
+localStorage.setItem("malinDeconnecte", "oui");
+
+// Supprimer les données enregistrées sur cet appareil
+[
+  "malinProfilNom",
+  "malinProfilFoyer",
+  "malin_budget_v1",
+  "malinEntretiens",
+  "malin_courses_v1",
+  "malin_courses_lists_v1",
+  "malin_courses_active_list_v1"
+].forEach(cle => localStorage.removeItem(cle));
 
     alert("Votre compte MALIN et vos données cloud ont été supprimés.");
     location.reload();
